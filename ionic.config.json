@@ -1,0 +1,7 @@
+{
+  "name": "AppMascotas",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
