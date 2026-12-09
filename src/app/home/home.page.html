@@ -1,21 +1,192 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>RedMascotas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="accionSesion()">
+        <ion-icon slot="start" [name]="usuario ? 'log-out' : 'log-in'"></ion-icon>
+        {{ usuario ? 'Cerrar Sesión' : 'Iniciar Sesión' }}
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Buscador en feeds públicos -->
+  <ion-searchbar
+    *ngIf="pestana !== 'MIS_POSTS'"
+    placeholder="Buscar por colonia o palabra clave..."
+    [debounce]="300"
+    [value]="textoBuscar"
+    (ionInput)="buscarMascotas($event)">
+  </ion-searchbar>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
+  <ion-card color="success" *ngIf="mensaje" class="ion-margin-bottom">
+    <ion-card-content>{{ mensaje }}</ion-card-content>
+  </ion-card>
+
+  <ion-card color="danger" *ngIf="error" class="ion-margin-bottom">
+    <ion-card-content>{{ error }}</ion-card-content>
+  </ion-card>
+
+  <div *ngIf="cargando" class="centrado ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
   </div>
+
+  <!-- VISTA A: Feed Perdidos / Adopciones -->
+  <div *ngIf="pestana !== 'MIS_POSTS' && !cargando">
+    <ion-grid *ngIf="listaMascotas.length > 0">
+      <ion-row>
+        <ion-col size="12" sizeMd="6" *ngFor="let mascota of listaMascotas">
+          <ion-card class="tarjeta-mascota">
+            <img
+              *ngIf="mascota.imagen"
+              [src]="urlBase + '/' + mascota.imagen"
+              [alt]="mascota.nombre"
+              class="foto-mascota" />
+            <div *ngIf="!mascota.imagen" class="sin-foto">
+              <ion-icon name="paw" size="large"></ion-icon>
+              <span>Sin foto</span>
+            </div>
+
+            <ion-card-header>
+              <div class="fila-badge">
+                <ion-badge [color]="mascota.tipo === 'PERDIDO' ? 'danger' : 'success'">
+                  {{ mascota.tipo === 'PERDIDO' ? 'PERDIDO' : 'EN ADOPCIÓN' }}
+                </ion-badge>
+              </div>
+              <ion-card-title>{{ mascota.nombre }}</ion-card-title>
+              <ion-card-subtitle>
+                {{ mascota.especie }} • Tamaño {{ mascota.tamano }}
+              </ion-card-subtitle>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p><strong>Ubicación:</strong> {{ mascota.ubicacion }}</p>
+              <p><strong>Fecha:</strong> {{ mascota.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+              <p class="ion-margin-top">{{ mascota.descripcion }}</p>
+              <p class="autor-texto">
+                <ion-text color="medium"><small>Publicado por: {{ mascota.nombre_usuario }}</small></ion-text>
+              </p>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <div *ngIf="listaMascotas.length === 0" class="centrado vacio">
+      <ion-icon name="paw" size="large" color="medium"></ion-icon>
+      <p>No hay publicaciones disponibles en esta sección.</p>
+    </div>
+  </div>
+
+  <!-- VISTA C: Mis Publicaciones -->
+  <div *ngIf="pestana === 'MIS_POSTS' && !cargando">
+    <div *ngIf="!usuario" class="centrado vacio">
+      <ion-icon name="person" size="large" color="medium"></ion-icon>
+      <p>Inicia sesión para ver y administrar tus publicaciones.</p>
+      <ion-button color="primary" routerLink="/login">Iniciar Sesión</ion-button>
+    </div>
+
+    <div *ngIf="usuario">
+      <h2 class="titulo-seccion">Mis Publicaciones ({{ usuario.nombre }})</h2>
+
+      <ion-grid *ngIf="misPublicaciones.length > 0">
+        <ion-row>
+          <ion-col size="12" sizeMd="6" *ngFor="let mascota of misPublicaciones">
+            <ion-card class="tarjeta-mascota">
+              <img
+                *ngIf="mascota.imagen"
+                [src]="urlBase + '/' + mascota.imagen"
+                [alt]="mascota.nombre"
+                class="foto-mascota" />
+              <div *ngIf="!mascota.imagen" class="sin-foto">
+                <ion-icon name="paw" size="large"></ion-icon>
+                <span>Sin foto</span>
+              </div>
+
+              <ion-card-header>
+                <div class="fila-badge">
+                  <ion-badge [color]="mascota.tipo === 'PERDIDO' ? 'danger' : 'success'">
+                    {{ mascota.tipo === 'PERDIDO' ? 'PERDIDO' : 'EN ADOPCIÓN' }}
+                  </ion-badge>
+                  <ion-badge *ngIf="mascota.estatus === 'RESUELTO'" color="tertiary">
+                    <ion-icon name="checkmark-circle"></ion-icon> Caso Resuelto
+                  </ion-badge>
+                </div>
+                <ion-card-title>{{ mascota.nombre }}</ion-card-title>
+                <ion-card-subtitle>
+                  {{ mascota.especie }} • Tamaño {{ mascota.tamano }}
+                </ion-card-subtitle>
+              </ion-card-header>
+
+              <ion-card-content>
+                <p><strong>Ubicación:</strong> {{ mascota.ubicacion }}</p>
+                <p><strong>Fecha:</strong> {{ mascota.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+                <p class="ion-margin-top">{{ mascota.descripcion }}</p>
+
+                <div class="acciones-tarjeta ion-margin-top">
+                  <ion-button
+                    *ngIf="mascota.estatus === 'ACTIVO'"
+                    size="small"
+                    color="success"
+                    (click)="marcarResuelto(mascota)">
+                    <ion-icon slot="start" name="checkmark-circle"></ion-icon>
+                    {{ mascota.tipo === 'PERDIDO' ? 'Encontrado' : 'Adoptado' }}
+                  </ion-button>
+
+                  <ion-button size="small" color="primary" (click)="editarMascota(mascota)">
+                    <ion-icon slot="start" name="create"></ion-icon>
+                    Editar
+                  </ion-button>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <div *ngIf="misPublicaciones.length === 0" class="centrado vacio">
+        <ion-icon name="paw" size="large" color="medium"></ion-icon>
+        <p>Todavía no tienes publicaciones. Usa el botón + para crear una.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón flotante para publicar -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="primary" (click)="irAPublicar()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
+
+<!-- Tabs inferiores -->
+<ion-footer>
+  <ion-toolbar>
+    <div class="barra-tabs">
+      <ion-button
+        fill="clear"
+        [color]="pestana === 'PERDIDO' ? 'primary' : 'medium'"
+        (click)="cambiarPestana('PERDIDO')">
+        <ion-icon slot="start" name="warning"></ion-icon>
+        Perdidos
+      </ion-button>
+
+      <ion-button
+        fill="clear"
+        [color]="pestana === 'ADOPCION' ? 'primary' : 'medium'"
+        (click)="cambiarPestana('ADOPCION')">
+        <ion-icon slot="start" name="heart"></ion-icon>
+        Adopciones
+      </ion-button>
+
+      <ion-button
+        fill="clear"
+        [color]="pestana === 'MIS_POSTS' ? 'primary' : 'medium'"
+        (click)="cambiarPestana('MIS_POSTS')">
+        <ion-icon slot="start" name="person"></ion-icon>
+        Mis Posts
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

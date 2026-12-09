@@ -1,0 +1,63 @@
+.centrado {
+  text-align: center;
+}
+
+.vacio {
+  margin-top: 40px;
+  color: #666666;
+}
+
+.fila-badges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.foto-admin {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.acciones-admin {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #2c2a2a3a;
+}
+
+th,
+td {
+  border: 1px solid #dddddd;
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background-color: #2c2a2a3a;
+  font-weight: 600;
+}
+
+.texto-actual {
+  color: #666666;
+  font-size: 13px;
+}
+
+.barra-tabs {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+}

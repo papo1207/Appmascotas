@@ -1,0 +1,125 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar Publicación' : 'Nueva Publicación' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="contenedor-formulario">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ esEdicion ? 'Actualizar Datos' : 'Reportar Mascota' }}</ion-card-title>
+        <ion-card-subtitle>Completa la información de la mascota.</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="miFormulario" (ngSubmit)="guardar()">
+          <!-- Selector de Tipo -->
+          <ion-label class="etiqueta-segmento">Tipo de publicación</ion-label>
+          <ion-segment
+            [value]="miFormulario.value.tipo"
+            (ionChange)="cambiarTipo($event)"
+            class="ion-margin-top ion-margin-bottom">
+            <ion-segment-button value="PERDIDO">
+              <ion-label>Alerta de Pérdida</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="ADOPCION">
+              <ion-label>En Adopción</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <!-- Foto -->
+          <div class="campo-foto ion-margin-bottom">
+            <ion-label><strong>Foto de la mascota</strong></ion-label>
+            <input type="file" accept="image/*" (change)="seleccionarFoto($event)" class="input-archivo" />
+
+            <img *ngIf="vistaPrevia" [src]="vistaPrevia" alt="Vista previa" class="preview-foto" />
+            <img *ngIf="!vistaPrevia && imagenActual" [src]="imagenActual" alt="Foto actual" class="preview-foto" />
+          </div>
+
+          <!-- Nombre -->
+          <ion-item>
+            <ion-label position="stacked">Nombre de la mascota</ion-label>
+            <ion-input type="text" formControlName="nombre" placeholder="Ej. Firulais"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido('nombre')">
+            <small>El nombre es obligatorio (mínimo 2 caracteres).</small>
+          </ion-text>
+
+          <!-- Especie -->
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Especie</ion-label>
+            <ion-select formControlName="especie" interface="popover">
+              <ion-select-option value="Perro">Perro</ion-select-option>
+              <ion-select-option value="Gato">Gato</ion-select-option>
+              <ion-select-option value="Ave">Ave</ion-select-option>
+              <ion-select-option value="Otro">Otro</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Tamaño -->
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Tamaño</ion-label>
+            <ion-select formControlName="tamano" interface="popover">
+              <ion-select-option value="Pequeño">Pequeño</ion-select-option>
+              <ion-select-option value="Mediano">Mediano</ion-select-option>
+              <ion-select-option value="Grande">Grande</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Ubicación / Colonia -->
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Ubicación / Colonia</ion-label>
+            <ion-input type="text" formControlName="ubicacion" placeholder="Ej. Col. Centro, Av. Hidalgo"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido('ubicacion')">
+            <small>La ubicación o colonia es obligatoria.</small>
+          </ion-text>
+
+          <!-- Fecha -->
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Fecha y hora</ion-label>
+            <ion-input type="datetime-local" formControlName="fecha"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido('fecha')">
+            <small>Selecciona una fecha válida.</small>
+          </ion-text>
+
+          <!-- Descripción -->
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Descripción general</ion-label>
+            <ion-textarea
+              [autoGrow]="true"
+              formControlName="descripcion"
+              placeholder="Color, collar, señas particulares y teléfono de contacto...">
+            </ion-textarea>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido('descripcion')">
+            <small>La descripción es obligatoria (mínimo 5 caracteres).</small>
+          </ion-text>
+
+          <ion-card color="success" *ngIf="mensaje" class="ion-margin-top">
+            <ion-card-content>{{ mensaje }}</ion-card-content>
+          </ion-card>
+
+          <ion-card color="danger" *ngIf="error" class="ion-margin-top">
+            <ion-card-content>{{ error }}</ion-card-content>
+          </ion-card>
+
+          <ion-button
+            type="submit"
+            color="primary"
+            expand="block"
+            class="ion-margin-top"
+            [disabled]="miFormulario.invalid || cargando">
+            <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+            <span *ngIf="!cargando">{{ esEdicion ? 'Guardar Cambios' : 'Publicar Alerta' }}</span>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,176 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-title>RedMascotas (Admin)</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon slot="start" name="log-out"></ion-icon>
+        Cerrar Sesión
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-searchbar
+    [placeholder]="pestana === 'PUBLICACIONES' ? 'Buscar publicación, colonia o autor...' : 'Buscar usuario por nombre o correo...'"
+    [debounce]="300" [value]="textoBuscar" (ionInput)="buscar($event)">
+  </ion-searchbar>
+
+  <ion-card color="success" *ngIf="mensaje" class="ion-margin-bottom">
+    <ion-card-content>{{ mensaje }}</ion-card-content>
+  </ion-card>
+
+  <ion-card color="danger" *ngIf="error" class="ion-margin-bottom">
+    <ion-card-content>{{ error }}</ion-card-content>
+  </ion-card>
+
+  <!-- VISTA ADMIN 1: Gestión de Publicaciones -->
+  <div *ngIf="pestana === 'PUBLICACIONES'">
+    <ion-segment [value]="filtroEstatus" (ionChange)="cambiarFiltroEstatus($event)" class="ion-margin-bottom">
+      <ion-segment-button value="ACTIVO">
+        <ion-label>Activos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="RESUELTO">
+        <ion-label>Resueltos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="ELIMINADO">
+        <ion-label>Eliminados</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="TODOS">
+        <ion-label>Todos</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div *ngIf="cargando" class="centrado ion-padding">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando">
+      <ion-card *ngFor="let mascota of listaPublicaciones">
+        <ion-card-header>
+          <div class="fila-badges">
+            <ion-badge [color]="mascota.tipo === 'PERDIDO' ? 'danger' : 'success'">
+              {{ mascota.tipo }}
+            </ion-badge>
+            <ion-badge
+              [color]="mascota.estatus === 'ACTIVO' ? 'primary' : (mascota.estatus === 'RESUELTO' ? 'tertiary' : 'medium')">
+              {{ mascota.estatus }}
+            </ion-badge>
+            <ion-badge *ngIf="mascota.estado_usuario === 'SUSPENDIDO'" color="warning">
+              Autor Suspendido
+            </ion-badge>
+          </div>
+          <ion-card-title>{{ mascota.nombre }} ({{ mascota.especie }})</ion-card-title>
+          <ion-card-subtitle>
+            {{ mascota.ubicacion }} • Por: {{ mascota.nombre_usuario }} ({{ mascota.email_usuario }})
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <img *ngIf="mascota.imagen" [src]="urlBase + '/' + mascota.imagen" [alt]="mascota.nombre"
+            class="foto-admin ion-margin-bottom" />
+
+          <p>{{ mascota.descripcion }}</p>
+          <p class="ion-margin-top"><small>Fecha: {{ mascota.fecha | date: 'dd/MM/yyyy HH:mm' }}</small></p>
+
+          <div class="acciones-admin ion-margin-top">
+            <ion-button *ngIf="mascota.estatus === 'ACTIVO'" size="small" color="warning"
+              (click)="cambiarEstatusPublicacion(mascota, 'RESUELTO')">
+              <ion-icon slot="start" name="eye-off"></ion-icon>
+              Ocultar / Resuelto
+            </ion-button>
+
+            <ion-button *ngIf="mascota.estatus !== 'ACTIVO'" size="small" color="success"
+              (click)="cambiarEstatusPublicacion(mascota, 'ACTIVO')">
+              <ion-icon slot="start" name="refresh"></ion-icon>
+              Reactivar
+            </ion-button>
+
+            <ion-button *ngIf="mascota.estatus !== 'ELIMINADO'" size="small" color="danger"
+              (click)="cambiarEstatusPublicacion(mascota, 'ELIMINADO')">
+              <ion-icon slot="start" name="trash"></ion-icon>
+              Eliminar
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="listaPublicaciones.length === 0" class="centrado vacio">
+        <p>No hay publicaciones con este filtro.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA ADMIN 2: Gestión de Usuarios -->
+  <div *ngIf="pestana === 'USUARIOS'">
+    <div *ngIf="cargando" class="centrado ion-padding">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando" class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of listaUsuarios">
+            <td>{{ user.nombre }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <ion-badge [color]="user.rol === 'ADMIN' ? 'dark' : 'primary'">
+                {{ user.rol }}
+              </ion-badge>
+            </td>
+            <td>
+              <ion-badge [color]="user.estado === 'ACTIVO' ? 'success' : 'danger'">
+                {{ user.estado }}
+              </ion-badge>
+            </td>
+            <td>
+              <ion-button *ngIf="user.estado === 'ACTIVO' && user.id !== usuario?.id" size="small" color="danger"
+                (click)="cambiarEstadoUsuario(user, 'SUSPENDIDO')">
+                <ion-icon slot="start" name="close-circle"></ion-icon>
+                Suspender Acceso
+              </ion-button>
+
+              <ion-button *ngIf="user.estado === 'SUSPENDIDO'" size="small" color="success"
+                (click)="cambiarEstadoUsuario(user, 'ACTIVO')">
+                <ion-icon slot="start" name="checkmark-circle"></ion-icon>
+                Reactivar Acceso
+              </ion-button>
+
+              <span *ngIf="user.id === usuario?.id" class="texto-actual">Cuenta actual</span>
+            </td>
+          </tr>
+          <tr *ngIf="listaUsuarios.length === 0">
+            <td colspan="5" class="centrado">No se encontraron usuarios.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <div class="barra-tabs">
+      <ion-button fill="clear" [color]="pestana === 'PUBLICACIONES' ? 'primary' : 'medium'"
+        (click)="cambiarPestana('PUBLICACIONES')">
+        <ion-icon slot="start" name="list"></ion-icon>
+        Publicaciones
+      </ion-button>
+
+      <ion-button fill="clear" [color]="pestana === 'USUARIOS' ? 'primary' : 'medium'"
+        (click)="cambiarPestana('USUARIOS')">
+        <ion-icon slot="start" name="people"></ion-icon>
+        Usuarios
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

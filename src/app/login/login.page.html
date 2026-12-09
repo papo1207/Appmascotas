@@ -1,0 +1,113 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>RedMascotas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="contenedor-login">
+    <ion-segment [value]="modo" (ionChange)="cambiarModo($event)" class="ion-margin-bottom">
+      <ion-segment-button value="login">
+        <ion-label>Iniciar Sesión</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="registro">
+        <ion-label>Registrarse</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-card color="success" *ngIf="mensaje" class="ion-margin-bottom">
+      <ion-card-content>{{ mensaje }}</ion-card-content>
+    </ion-card>
+
+    <ion-card color="danger" *ngIf="error" class="ion-margin-bottom">
+      <ion-card-content>{{ error }}</ion-card-content>
+    </ion-card>
+
+    <!-- Formulario de Iniciar Sesión -->
+    <ion-card *ngIf="modo === 'login'">
+      <ion-card-header>
+        <ion-card-title>Bienvenido</ion-card-title>
+        <ion-card-subtitle>Ingresa con tu cuenta para publicar o administrar.</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="miFormularioLogin" (ngSubmit)="iniciarSesion()">
+          <ion-item>
+            <ion-label position="stacked">Correo Electrónico</ion-label>
+            <ion-input type="email" formControlName="email" placeholder="correo@ejemplo.com"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido(miFormularioLogin, 'email')">
+            <small>Ingresa un correo válido.</small>
+          </ion-text>
+
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input type="password" formControlName="password" placeholder="********"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido(miFormularioLogin, 'password')">
+            <small>La contraseña es obligatoria.</small>
+          </ion-text>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            type="submit"
+            class="ion-margin-top"
+            [disabled]="miFormularioLogin.invalid || cargando">
+            <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+            <span *ngIf="!cargando">Iniciar Sesión</span>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Formulario de Registro -->
+    <ion-card *ngIf="modo === 'registro'">
+      <ion-card-header>
+        <ion-card-title>Crear Cuenta</ion-card-title>
+        <ion-card-subtitle>Regístrate para reportar mascotas perdidas o en adopción.</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="miFormularioRegistro" (ngSubmit)="registrarse()">
+          <ion-item>
+            <ion-label position="stacked">Nombre completo</ion-label>
+            <ion-input type="text" formControlName="nombre" placeholder="Ej. Juan Pérez"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido(miFormularioRegistro, 'nombre')">
+            <small>Mínimo 3 caracteres y solo letras.</small>
+          </ion-text>
+
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Correo Electrónico</ion-label>
+            <ion-input type="email" formControlName="email" placeholder="correo@ejemplo.com"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido(miFormularioRegistro, 'email')">
+            <small>Ingresa un correo electrónico válido.</small>
+          </ion-text>
+
+          <ion-item class="ion-margin-top">
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input type="password" formControlName="password" placeholder="********"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="campoInvalido(miFormularioRegistro, 'password')">
+            <small>Mínimo 8 caracteres, una mayúscula y un número.</small>
+          </ion-text>
+
+          <ion-button
+            expand="block"
+            color="success"
+            type="submit"
+            class="ion-margin-top"
+            [disabled]="miFormularioRegistro.invalid || cargando">
+            <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+            <span *ngIf="!cargando">Registrarse</span>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

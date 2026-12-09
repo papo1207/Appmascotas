@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'AppMascotas',
+  appId: 'com.redmascotas.app',
+  appName: 'RedMascotas',
   webDir: 'www'
 };
 

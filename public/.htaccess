@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Dejar pasar las peticiones al backend PHP y fotos en /api
+  RewriteRule ^api/ - [L]
+
+  # Si el archivo o carpeta existe, servirlo directamente
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Enviar las rutas de Ionic/Angular a index.html
+  RewriteRule ^ index.html [L]
+</IfModule>
