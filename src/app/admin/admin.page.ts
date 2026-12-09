@@ -66,7 +66,7 @@ export class AdminPage implements OnInit {
   mensaje: string = '';
   error: string = '';
 
-  urlBase: string = 'https://redmascota.nfy.fyi/api';
+  urlBase: string = 'https://api-mascotas-5d5k.onrender.com';
 
   constructor(
     private http: HttpClient,
